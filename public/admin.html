@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — ECI</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--saffron:#FF6B00;--green:#046A38;--navy:#002B5B;--bg:#F8F5F0;--card:#fff;--text:#1A1A2E;--muted:#6B7280;--border:#E5E7EB}
+[data-theme="dark"]{--bg:#0f1117;--card:#1a1d2e;--text:#e2e8f0;--muted:#94a3b8;--border:#2d3748}
+*{box-sizing:border-box;margin:0;padding:0;transition:background .3s,color .3s}
+body{font-family:'Noto Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.top-strip{background:#002B5B;color:rgba(255,255,255,0.8);font-size:11px;padding:6px 24px;display:flex;justify-content:space-between}
+.top-strip a{color:rgba(255,255,255,0.8);text-decoration:none;margin-left:16px}
+header{background:var(--card);border-bottom:4px solid #FF6B00;box-shadow:0 2px 12px rgba(0,0,0,0.08)}
+.header-inner{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+.flag-bar{height:5px;background:linear-gradient(90deg,#FF9933 33.3%,#fff 33.3%,#fff 66.6%,#138808 66.6%)}
+nav{background:#002B5B}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.nav-links{display:flex}
+.nav-item{padding:12px 18px;color:rgba(255,255,255,0.7);font-size:13px;font-weight:500;text-decoration:none;border-bottom:3px solid transparent;transition:all .2s}
+.nav-item:hover,.nav-item.active{color:#fff;border-bottom-color:#FF6B00}
+.dark-toggle{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:6px 12px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600}
+.page-hero{background:linear-gradient(135deg,#1a0a00,#6b2800);padding:40px 24px;color:#fff}
+.page-hero-inner{max-width:1200px;margin:0 auto}
+.main{max-width:1200px;margin:0 auto;padding:40px 24px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.stat{background:var(--card);border-radius:14px;padding:20px;text-align:center;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.stat-num{font-size:30px;font-weight:800;color:var(--text)}
+.stat-label{font-size:12px;color:var(--muted);margin-top:4px}
+.card{background:var(--card);border-radius:16px;padding:24px;border:1px solid var(--border);margin-bottom:20px;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.card-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:16px;font-family:'Noto Serif',serif;display:flex;justify-content:space-between;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:rgba(0,0,0,0.03);padding:10px 14px;text-align:left;font-weight:700;color:var(--text);font-size:12px;text-transform:uppercase;letter-spacing:0.5px}
+td{padding:12px 14px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border:none}
+tr:hover td{background:rgba(0,0,0,0.01)}
+.badge{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-voted{background:#DCFCE7;color:#166534}
+.badge-pending{background:#FEF9C3;color:#854D0E}
+.btn{padding:10px 20px;border-radius:8px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:#FF6B00;color:#fff}
+.btn-danger{background:#DC2626;color:#fff}
+.alert{padding:14px 18px;border-radius:10px;font-size:13px;margin-bottom:20px;background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412}
+.turnout-bar{height:12px;background:var(--border);border-radius:6px;overflow:hidden;margin-top:8px}
+.turnout-fill{height:100%;background:linear-gradient(90deg,#FF6B00,#F7931E);border-radius:6px;transition:width 1s}
+.quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.action-card{background:var(--card);border-radius:14px;padding:20px;text-align:center;border:1px solid var(--border);cursor:pointer;transition:all .2s;text-decoration:none}
+.action-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,0.1)}
+.action-icon{font-size:28px;margin-bottom:8px}
+.action-title{font-size:14px;font-weight:700;color:var(--text)}
+.action-sub{font-size:11px;color:var(--muted);margin-top:4px}
+footer{background:#002B5B;color:rgba(255,255,255,0.5);padding:24px;text-align:center;font-size:12px;margin-top:40px}
+@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr)}.quick-actions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script>
+var adminToken=sessionStorage.getItem('eciAdminToken');
+if(!adminToken||sessionStorage.getItem('eciAdminRole')!=='admin'){
+  window.location.href='admin-login.html';
+}
+</script>
+<div class="top-strip">
+  <span>ECI — Admin Control Panel</span>
+  <div><a href="index.html">Home</a><a href="vote.html">Vote</a><a href="results.html">Results</a></div>
+</div>
+<header>
+  <div class="header-inner">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;background:#002B5B;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#C8962A;font-weight:800;font-size:14px">ECI</div>
+      <div>
+        <div style="font-size:18px;font-weight:800;color:var(--text);font-family:'Noto Serif',serif">Election Commission of India</div>
+        <div style="font-size:11px;color:var(--muted)">Admin Control Panel</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div style="background:#FEE2E2;color:#991B1B;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:700">⚙️ Admin Access</div>
+      <button onclick="logout()" style="background:#002B5B;color:#fff;border:none;padding:8px 16px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer">Logout</button>
+    </div>
+  </div>
+</header>
+<div class="flag-bar"></div>
+<nav>
+  <div class="nav-inner">
+    <div class="nav-links">
+      <a href="index.html" class="nav-item">Home</a>
+      <a href="register.html" class="nav-item">Register</a>
+      <a href="vote.html" class="nav-item">Cast Vote</a>
+      <a href="results.html" class="nav-item">Results</a>
+      <a href="admin.html" class="nav-item active">Admin</a>
+    </div>
+    <button class="dark-toggle" onclick="toggleDark()" id="darkBtn">🌙 Dark</button>
+  </div>
+</nav>
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:8px">Home / Admin Panel</div>
+    <h2 style="font-size:28px;font-weight:800;font-family:'Noto Serif',serif;margin-bottom:6px">Admin Control Panel</h2>
+    <p style="font-size:14px;color:rgba(255,255,255,0.6)">Manage voters, monitor election, view audit logs.</p>
+  </div>
+</div>
+<div class="main">
+  <div class="grid">
+    <div class="stat"><div class="stat-num" id="a1">0</div><div class="stat-label">Total Voters</div></div>
+    <div class="stat"><div class="stat-num" id="a2" style="color:#046A38">0</div><div class="stat-label">Voted</div></div>
+    <div class="stat"><div class="stat-num" id="a3" style="color:#854D0E">0</div><div class="stat-label">Pending</div></div>
+    <div class="stat">
+      <div class="stat-num" id="a4">0%</div>
+      <div class="stat-label">Turnout</div>
+      <div class="turnout-bar"><div class="turnout-fill" id="tbar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="quick-actions">
+    <a href="register.html" class="action-card">
+      <div class="action-icon">📋</div>
+      <div class="action-title">Register Voter</div>
+      <div class="action-sub">Add new voter with face + QR</div>
+    </a>
+    <a href="results.html" class="action-card">
+      <div class="action-icon">📊</div>
+      <div class="action-title">View Results</div>
+      <div class="action-sub">Live results with graphs</div>
+    </a>
+    <a href="vote.html" class="action-card">
+      <div class="action-icon">🗳️</div>
+      <div class="action-title">Voting Terminal</div>
+      <div class="action-sub">Face + OTP voting</div>
+    </a>
+  </div>
+
+  
+<div style="background:#FEE2E2;border:1px solid #FCA5A5;border-radius:14px;padding:20px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+  <div>
+    <div style="font-size:15px;font-weight:700;color:#991B1B;margin-bottom:4px">🔄 Reset Election</div>
+    <div style="font-size:13px;color:#B91C1C">Deletes all voters, resets all votes to 0. Cannot be undone!</div>
+  </div>
+  <button onclick="resetElection()" style="background:#DC2626;color:#fff;border:none;padding:12px 24px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">🔄 Reset Everything</button>
+</div>
+<div class="alert">⚠️ Admin Panel — Authorised personnel only. All actions are logged.</div>
+
+  <div class="card">
+    <div class="card-title">
+      👥 All Registered Voters
+      <button class="btn btn-primary" onclick="loadAll()">🔄 Refresh</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>#</th><th>Name</th><th>Status</th><th>Voted For</th><th>Vote Time</th></tr></thead>
+        <tbody id="vTable"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      🏛️ Candidates & Votes
+      <button class="btn btn-primary" onclick="loadAll()">🔄 Refresh</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Rank</th><th>Candidate</th><th>Party</th><th>Votes</th><th>Share</th><th>Bar</th></tr></thead>
+        <tbody id="cTable"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🗂️ Recent Audit Logs</div>
+    <div id="auditBox"><p style="color:var(--muted);text-align:center;padding:20px">Loading...</p></div>
+  </div>
+</div>
+<footer>© 2024 Election Commission of India — Admin Panel | JWT Secured</footer>
+<script>
+var COLORS={'BJP':'#FF6B00','Congress':'#138808','BSP':'#374151','SP':'#DC2626','AAP':'#1D4ED8'};
+var TOKEN=sessionStorage.getItem('eciAdminToken');
+
+var dark=localStorage.getItem('eciDark')==='true';
+if(dark)document.documentElement.setAttribute('data-theme','dark');
+document.getElementById('darkBtn').textContent=dark?'☀️ Light':'🌙 Dark';
+function toggleDark(){
+  dark=!dark;
+  localStorage.setItem('eciDark',dark);
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  document.getElementById('darkBtn').textContent=dark?'☀️ Light':'🌙 Dark';
+}
+
+function getH(){return{'Authorization':'Bearer '+TOKEN};}
+function logout(){sessionStorage.removeItem('eciAdminToken');sessionStorage.removeItem('eciAdminRole');window.location.href='admin-login.html';}
+
+function loadAll(){
+  fetch('/api/voters',{headers:getH()})
+  .then(function(r){
+    if(r.status===401||r.status===403){window.location.href='admin-login.html';return null;}
+    return r.json();
+  })
+  .then(function(voters){
+    if(!voters)return;
+    var voted=voters.filter(function(v){return v.hasVoted;}).length;
+    var turnout=voters.length>0?Math.round((voted/voters.length)*100):0;
+    document.getElementById('a1').textContent=voters.length;
+    document.getElementById('a2').textContent=voted;
+    document.getElementById('a3').textContent=voters.length-voted;
+    document.getElementById('a4').textContent=turnout+'%';
+    document.getElementById('tbar').style.width=turnout+'%';
+    var vt=document.getElementById('vTable');
+    if(voters.length===0){
+      vt.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">No voters registered.</td></tr>';
+    }else{
+      var h='';
+      voters.forEach(function(v,i){
+        h+='<tr>'+
+          '<td style="color:var(--muted)">'+(i+1)+'</td>'+
+          '<td style="font-weight:600">'+v.name+'</td>'+
+          '<td><span class="badge '+(v.hasVoted?'badge-voted':'badge-pending')+'">'+(v.hasVoted?'✓ Voted':'⏳ Pending')+'</span></td>'+
+          '<td>'+(v.votedFor||'—')+'</td>'+
+          '<td style="color:var(--muted);font-size:12px">'+(v.votedAt?new Date(v.votedAt).toLocaleString('en-IN'):'—')+'</td>'+
+        '</tr>';
+      });
+      vt.innerHTML=h;
+    }
+  }).catch(function(){});
+
+  fetch('/api/results',{headers:getH()})
+  .then(function(r){return r.json();})
+  .then(function(d){
+    var total=d.totalVotes;
+    var ct=document.getElementById('cTable');
+    if(d.candidates.length===0){
+      ct.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">No candidates.</td></tr>';
+      return;
+    }
+    var h='';
+    d.candidates.forEach(function(c,i){
+      var pct=total>0?Math.round((c.votes/total)*100):0;
+      var col=COLORS[c.party]||'#6B7280';
+      h+='<tr>'+
+        '<td style="font-weight:700;color:var(--text)">'+(i+1)+'</td>'+
+        '<td style="font-weight:600">'+c.name+'</td>'+
+        '<td><span style="background:'+col+'22;color:'+col+';padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700">'+c.party+'</span></td>'+
+        '<td style="font-weight:700;font-size:16px">'+c.votes+'</td>'+
+        '<td style="color:var(--muted)">'+pct+'%</td>'+
+        '<td style="width:120px"><div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+col+';border-radius:4px;transition:width 1s"></div></div></td>'+
+      '</tr>';
+    });
+    ct.innerHTML=h;
+  }).catch(function(){});
+
+  fetch('/api/audit',{headers:getH()})
+  .then(function(r){return r.json();})
+  .then(function(logs){
+    var logColors={'VOTE_CAST':'#138808','FACE_VERIFIED':'#1D4ED8','OTP_VERIFIED':'#7C3AED','VOTER_REGISTERED':'#D97706','ADMIN_LOGIN':'#046A38','ELECTION_STATUS_CHANGED':'#FF6B00','FACE_VERIFY_FAILED':'#DC2626','VOTE_BLOCKED_DUPLICATE':'#DC2626','ADMIN_LOGIN_FAILED':'#DC2626'};
+    if(!logs.length){
+      document.getElementById('auditBox').innerHTML='<p style="color:var(--muted);text-align:center;padding:20px">No logs yet.</p>';
+      return;
+    }
+    var h='';
+    logs.slice(0,15).forEach(function(l){
+      var col=logColors[l.action]||'#6B7280';
+      h+='<div style="padding:10px 14px;background:rgba(0,0,0,0.02);border-radius:8px;margin-bottom:6px;font-size:12px;border-left:3px solid '+col+';border:1px solid var(--border);border-left-width:3px">'+
+        '<div style="font-weight:700;color:'+col+'">'+l.action+'</div>'+
+        '<div style="color:var(--muted);margin-top:2px">'+l.name+' — '+new Date(l.timestamp).toLocaleString('en-IN')+'</div>'+
+      '</div>';
+    });
+    document.getElementById('auditBox').innerHTML=h;
+  }).catch(function(){});
+}
+
+loadAll();
+setInterval(loadAll,5000);
+
+async function resetElection(){
+  if(!confirm('Reset entire election? This will delete ALL voters and votes!')) return;
+  if(!confirm('FINAL WARNING: Cannot be undone!')) return;
+  try{
+    var r=await fetch('/api/reset',{method:'POST',headers:getH()});
+    var d=await r.json();
+    alert(d.success?'Election reset!':'Error: '+d.message);
+    if(d.success) loadAll();
+  }catch(e){alert('Error: '+e.message);}
+}
+
+</script>
+</body>
+</html>

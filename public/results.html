@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Live Results — ECI (Admin Only)</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--saffron:#FF6B00;--green:#046A38;--navy:#002B5B;--bg:#F8F5F0;--card:#fff;--text:#1A1A2E;--muted:#6B7280;--border:#E5E7EB}
+[data-theme="dark"]{--bg:#0f1117;--card:#1a1d2e;--text:#e2e8f0;--muted:#94a3b8;--border:#2d3748}
+*{box-sizing:border-box;margin:0;padding:0;transition:background .3s,color .3s}
+body{font-family:'Noto Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.top-strip{background:#002B5B;color:rgba(255,255,255,0.8);font-size:11px;padding:6px 24px;display:flex;justify-content:space-between}
+.top-strip a{color:rgba(255,255,255,0.8);text-decoration:none;margin-left:16px}
+header{background:var(--card);border-bottom:4px solid #FF6B00;box-shadow:0 2px 12px rgba(0,0,0,0.08)}
+.header-inner{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+.flag-bar{height:5px;background:linear-gradient(90deg,#FF9933 33.3%,#fff 33.3%,#fff 66.6%,#138808 66.6%)}
+nav{background:#002B5B}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.nav-links{display:flex}
+.nav-item{padding:12px 18px;color:rgba(255,255,255,0.7);font-size:13px;font-weight:500;text-decoration:none;border-bottom:3px solid transparent;transition:all .2s}
+.nav-item:hover,.nav-item.active{color:#fff;border-bottom-color:#FF6B00}
+.dark-toggle{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:6px 12px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600}
+.page-hero{background:linear-gradient(135deg,#002B5B,#003d7a);padding:40px 24px;color:#fff}
+.page-hero-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+.live-badge{display:flex;align-items:center;gap:8px;background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.3);color:#4ade80;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600}
+.pulse{width:8px;height:8px;background:#4ade80;border-radius:50%;animation:p 1.5s infinite}
+@keyframes p{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,0.4)}50%{box-shadow:0 0 0 8px rgba(74,222,128,0)}}
+.main{max-width:1200px;margin:0 auto;padding:40px 24px}
+.stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:32px}
+.stat-card{background:var(--card);border-radius:14px;padding:20px;text-align:center;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.stat-num{font-size:32px;font-weight:800;color:var(--text);font-family:'Noto Serif',serif;line-height:1}
+.stat-label{font-size:12px;color:var(--muted);margin-top:6px}
+.stat-sub{font-size:11px;color:#FF6B00;margin-top:4px;font-weight:600}
+.layout{display:grid;grid-template-columns:2fr 1fr;gap:28px}
+.card{background:var(--card);border-radius:16px;padding:28px;border:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,0.04);margin-bottom:24px}
+.card-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:20px;font-family:'Noto Serif',serif;display:flex;justify-content:space-between;align-items:center}
+.winner-box{border-radius:20px;padding:28px;margin-bottom:28px;color:#fff;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.result-row{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.result-row:last-child{border:none;margin:0;padding:0}
+.result-top{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.result-avatar{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:#fff;flex-shrink:0}
+.result-bar-bg{height:10px;background:var(--border);border-radius:6px;overflow:hidden}
+.result-bar-fill{height:100%;border-radius:6px;transition:width 1s}
+.voter-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(0,0,0,0.02);border-radius:8px;margin-bottom:6px;font-size:13px;border:1px solid var(--border)}
+.chart-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.chart-label{width:80px;font-size:12px;font-weight:600;color:var(--text);text-align:right;flex-shrink:0}
+.chart-bar-bg{flex:1;height:28px;background:var(--border);border-radius:6px;overflow:hidden}
+.chart-bar{height:100%;border-radius:6px;display:flex;align-items:center;padding-left:10px;min-width:30px}
+.chart-bar span{font-size:11px;font-weight:700;color:#fff}
+.chart-count{width:30px;font-size:13px;font-weight:700;color:var(--text);text-align:right;flex-shrink:0}
+.log-item{padding:10px 14px;background:rgba(0,0,0,0.02);border-radius:8px;margin-bottom:6px;font-size:12px;border-left:3px solid #FF6B00;border:1px solid var(--border);border-left:3px solid #FF6B00}
+.log-action{font-weight:700}
+.log-meta{color:var(--muted);margin-top:2px}
+.election-control{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+footer{background:#002B5B;color:rgba(255,255,255,0.5);padding:24px;text-align:center;font-size:12px;margin-top:40px}
+@media(max-width:768px){.stats-strip{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script>
+var token=sessionStorage.getItem('eciAdminToken');
+var role=sessionStorage.getItem('eciAdminRole');
+if(!token||role!=='admin') window.location.href='admin-login.html';
+</script>
+<div class="top-strip">
+  <span>ECI — Admin Results Dashboard (Restricted)</span>
+  <div><span id="clk">--:--:--</span><a href="index.html">Home</a><a href="admin.html">Admin Panel</a></div>
+</div>
+<header>
+  <div class="header-inner">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;background:#002B5B;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#C8962A;font-weight:800;font-size:14px">ECI</div>
+      <div>
+        <div style="font-size:18px;font-weight:800;color:var(--text);font-family:'Noto Serif',serif">Election Commission of India</div>
+        <div style="font-size:11px;color:var(--muted)">Admin — Live Results</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="background:#FEE2E2;color:#991B1B;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:700">🔒 Admin Only</div>
+      <button onclick="logout()" style="background:#002B5B;color:#fff;border:none;padding:8px 16px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600">Logout</button>
+    </div>
+  </div>
+</header>
+<div class="flag-bar"></div>
+<nav>
+  <div class="nav-inner">
+    <div class="nav-links">
+      <a href="index.html" class="nav-item">Home</a>
+      <a href="register.html" class="nav-item">Register</a>
+      <a href="vote.html" class="nav-item">Cast Vote</a>
+      <a href="results.html" class="nav-item active">Results</a>
+      <a href="admin.html" class="nav-item">Admin</a>
+    </div>
+    <button class="dark-toggle" onclick="toggleDark()" id="darkBtn">🌙 Dark</button>
+  </div>
+</nav>
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:8px">Admin / Live Results</div>
+      <h2 style="font-size:28px;font-weight:800;font-family:'Noto Serif',serif;margin-bottom:4px">Live Election Results</h2>
+      <p style="font-size:14px;color:rgba(255,255,255,0.6)">Admin-only secured dashboard — Updates every 5 seconds</p>
+    </div>
+    <div class="election-control">
+      <div id="electionBadge" class="live-badge"><div class="pulse"></div>Loading...</div>
+      <select id="statusSelect" onchange="updateElectionStatus()" style="padding:8px 14px;border-radius:20px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.1);color:#fff;font-size:12px;font-weight:600;cursor:pointer;outline:none">
+        <option value="ongoing">Election: Ongoing</option>
+        <option value="ended">Election: Ended</option>
+      </select>
+    </div>
+  </div>
+</div>
+<div class="main">
+  <div class="stats-strip">
+    <div class="stat-card"><div class="stat-num" id="s1">0</div><div class="stat-label">Total Votes</div></div>
+    <div class="stat-card"><div class="stat-num" id="s2">0</div><div class="stat-label">Registered Voters</div><div class="stat-sub" id="s3">0% turnout</div></div>
+    <div class="stat-card"><div class="stat-num" id="s4">5</div><div class="stat-label">Candidates</div></div>
+    <div class="stat-card"><div class="stat-num" id="s5" style="font-size:18px">—</div><div class="stat-label">Current Leader</div></div>
+  </div>
+  <div id="winnerBox"></div>
+  <div class="layout">
+    <div>
+      <div class="card">
+        <div class="card-title">
+          Candidate Results
+          <button onclick="go()" style="color:#FF6B00;background:none;border:none;cursor:pointer;font-size:13px;font-weight:600">Refresh</button>
+        </div>
+        <div id="resList"><p style="color:var(--muted);text-align:center;padding:20px">Loading...</p></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Vote Share Chart</div>
+        <div id="chartBox"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">📈 Live Turnout Graph</div>
+        <canvas id="turnoutChart" height="200"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-title">🗂️ Audit Log <span style="font-size:12px;font-weight:400;color:var(--muted)">(Last 20)</span></div>
+        <div id="auditLog"><p style="color:var(--muted);text-align:center;padding:20px">Loading...</p></div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">👥 Voter Activity</div>
+        <div id="actBox"><p style="color:var(--muted);text-align:center;padding:20px">Loading...</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>© 2024 Election Commission of India — Admin Results (JWT Secured)</footer>
+<script>
+var C={'BJP':'#FF6B00','Congress':'#138808','BSP':'#374151','SP':'#DC2626','AAP':'#1D4ED8'};
+var R=['1st','2nd','3rd','4th','5th'];
+var TOKEN=sessionStorage.getItem('eciAdminToken');
+var turnoutChart=null;
+
+// Dark mode
+var dark=localStorage.getItem('eciDark')==='true';
+if(dark)document.documentElement.setAttribute('data-theme','dark');
+document.getElementById('darkBtn').textContent=dark?'☀️ Light':'🌙 Dark';
+function toggleDark(){
+  dark=!dark;
+  localStorage.setItem('eciDark',dark);
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  document.getElementById('darkBtn').textContent=dark?'☀️ Light':'🌙 Dark';
+}
+
+setInterval(function(){document.getElementById('clk').textContent=new Date().toLocaleTimeString('en-IN');},1000);
+function getH(){return{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN};}
+function logout(){sessionStorage.removeItem('eciAdminToken');sessionStorage.removeItem('eciAdminRole');window.location.href='admin-login.html';}
+
+async function updateElectionStatus(){
+  var status=document.getElementById('statusSelect').value;
+  if(!confirm('Change election status to "'+status+'"?\n\n'+(status==='ended'?'This will STOP all voting!':'This will ALLOW voting.')))return;
+  try{
+    var r=await fetch('/api/election/status',{method:'POST',headers:getH(),body:JSON.stringify({status})});
+    var d=await r.json();
+    alert(d.message||d.error);
+    loadElectionStatus();
+  }catch(e){alert('Error: '+e.message);}
+}
+
+function loadElectionStatus(){
+  fetch('/api/election/status')
+  .then(function(r){return r.json();})
+  .then(function(d){
+    var badge=document.getElementById('electionBadge');
+    document.getElementById('statusSelect').value=d.status;
+    if(d.status==='ongoing'){
+      badge.innerHTML='<div class="pulse"></div>Voting Open';
+      badge.style.cssText='display:flex;align-items:center;gap:8px;background:rgba(34,197,94,0.15);border:1px solid rgba(34,197,94,0.3);color:#4ade80;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600';
+    }else{
+      badge.innerHTML='🔒 Election Ended';
+      badge.style.cssText='display:flex;align-items:center;gap:8px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#f87171;padding:8px 16px;border-radius:20px;font-size:13px;font-weight:600';
+    }
+  });
+}
+
+function initTurnoutChart(){
+  var ctx=document.getElementById('turnoutChart').getContext('2d');
+  var isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  turnoutChart=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels:[],
+      datasets:[{
+        label:'Votes Cast Over Time',
+        data:[],
+        borderColor:'#FF6B00',
+        backgroundColor:'rgba(255,107,0,0.1)',
+        borderWidth:2,
+        fill:true,
+        tension:0.4,
+        pointBackgroundColor:'#FF6B00',
+        pointRadius:4
+      }]
+    },
+    options:{
+      responsive:true,
+      plugins:{
+        legend:{labels:{color:isDark?'#e2e8f0':'#1A1A2E',font:{family:'Noto Sans'}}},
+        tooltip:{callbacks:{title:function(i){return new Date(i[0].label).toLocaleTimeString('en-IN');}}}
+      },
+      scales:{
+        x:{ticks:{color:isDark?'#94a3b8':'#6B7280',maxTicksLimit:6,callback:function(v,i,a){return new Date(this.getLabelForValue(v)).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});}},grid:{color:isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)'}},
+        y:{ticks:{color:isDark?'#94a3b8':'#6B7280',stepSize:1},grid:{color:isDark?'rgba(255,255,255,0.05)':'rgba(0,0,0,0.05)'},beginAtZero:true}
+      }
+    }
+  });
+}
+
+async function loadTurnoutGraph(){
+  try{
+    var r=await fetch('/api/turnout/history',{headers:getH()});
+    var data=await r.json();
+    if(!turnoutChart)initTurnoutChart();
+    turnoutChart.data.labels=data.map(function(d){return d.time;});
+    turnoutChart.data.datasets[0].data=data.map(function(d){return d.count;});
+    turnoutChart.update();
+  }catch(e){}
+}
+
+function go(){
+  fetch('/api/results',{headers:getH()})
+  .then(function(r){
+    if(r.status===401||r.status===403){window.location.href='admin-login.html';return null;}
+    return r.json();
+  })
+  .then(function(d){
+    if(!d)return;
+    var tv=d.totalVotes;
+    document.getElementById('s1').textContent=tv;
+    document.getElementById('s2').textContent=d.totalVoters;
+    document.getElementById('s3').textContent=d.turnout+'% turnout';
+    document.getElementById('s4').textContent=d.candidates.length;
+    var cands=d.candidates;
+    if(cands.length>0&&tv>0){
+      document.getElementById('s5').textContent=cands[0].party;
+      var w=cands[0];
+      var wp=Math.round((w.votes/tv)*100);
+      var wc=C[w.party]||'#FF6B00';
+      document.getElementById('winnerBox').innerHTML=
+        '<div class="winner-box" style="background:linear-gradient(135deg,'+wc+','+wc+'bb);margin-bottom:28px">'+
+        '<div style="font-size:48px">🏆</div>'+
+        '<div><div style="font-size:12px;font-weight:700;opacity:.8;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">Current Leader</div>'+
+        '<div style="font-size:24px;font-weight:800;font-family:Noto Serif,serif">'+w.name+'</div>'+
+        '<div style="font-size:14px;opacity:.8">'+w.party+'</div></div>'+
+        '<div style="margin-left:auto;text-align:right">'+
+        '<div style="font-size:40px;font-weight:800;line-height:1">'+w.votes+'</div>'+
+        '<div style="font-size:13px;opacity:.7">'+wp+'% share</div></div></div>';
+    }else{
+      document.getElementById('s5').textContent='—';
+      document.getElementById('winnerBox').innerHTML='';
+    }
+    var rl=document.getElementById('resList');
+    if(cands.length===0){rl.innerHTML='<p style="color:var(--muted);text-align:center;padding:20px">No votes yet.</p>';return;}
+    var h='';
+    for(var i=0;i<cands.length;i++){
+      var c=cands[i];
+      var pct=tv>0?Math.round((c.votes/tv)*100):0;
+      var col=C[c.party]||'#6B7280';
+      h+='<div class="result-row"><div class="result-top">'+
+        '<div style="width:28px;height:28px;border-radius:6px;background:'+col+'22;color:'+col+';display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0">'+(R[i]||i+1)+'</div>'+
+        '<div class="result-avatar" style="background:'+col+'">'+c.name.charAt(0)+'</div>'+
+        '<div style="flex:1"><div style="font-size:15px;font-weight:700;color:var(--text)">'+c.name+'</div><div style="font-size:12px;color:var(--muted)">'+c.party+'</div></div>'+
+        '<div style="text-align:right"><div style="font-size:20px;font-weight:800;color:var(--text)">'+c.votes+'</div><div style="font-size:12px;color:var(--muted)">'+pct+'%</div></div>'+
+        '</div><div class="result-bar-bg"><div class="result-bar-fill" style="width:'+pct+'%;background:'+col+'"></div></div></div>';
+    }
+    rl.innerHTML=h;
+    var ch='';
+    for(var i=0;i<cands.length;i++){
+      var c=cands[i];
+      var pct=tv>0?Math.round((c.votes/tv)*100):0;
+      var col=C[c.party]||'#6B7280';
+      ch+='<div class="chart-row"><div class="chart-label">'+c.party+'</div>'+
+        '<div class="chart-bar-bg"><div class="chart-bar" style="width:'+Math.max(pct,3)+'%;background:'+col+'"><span>'+pct+'%</span></div></div>'+
+        '<div class="chart-count">'+c.votes+'</div></div>';
+    }
+    document.getElementById('chartBox').innerHTML=ch;
+  }).catch(function(e){console.error(e);});
+
+  fetch('/api/voters',{headers:getH()})
+  .then(function(r){return r.json();})
+  .then(function(voters){
+    var voted=voters.filter(function(v){return v.hasVoted;});
+    if(voted.length===0){document.getElementById('actBox').innerHTML='<p style="color:var(--muted);text-align:center;padding:20px">No votes yet.</p>';return;}
+    var h='<div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px"><span>'+voted.length+' voted</span><span>'+(voters.length-voted.length)+' pending</span></div>';
+    voted.slice().reverse().forEach(function(v,i){
+      h+='<div class="voter-item">'+
+        '<div style="width:24px;height:24px;background:var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);flex-shrink:0">'+(voted.length-i)+'</div>'+
+        '<div style="font-weight:500;color:var(--text);flex:1">'+v.name+'</div>'+
+        '<div style="color:var(--muted);font-size:11px">'+(v.votedAt?new Date(v.votedAt).toLocaleTimeString('en-IN'):'—')+'</div></div>';
+    });
+    document.getElementById('actBox').innerHTML=h;
+  }).catch(function(){});
+
+  fetch('/api/audit',{headers:getH()})
+  .then(function(r){return r.json();})
+  .then(function(logs){
+    if(!logs.length){document.getElementById('auditLog').innerHTML='<p style="color:var(--muted);text-align:center;padding:20px">No logs yet.</p>';return;}
+    var logColors={'VOTE_CAST':'#138808','FACE_VERIFIED':'#1D4ED8','OTP_VERIFIED':'#7C3AED','VOTER_REGISTERED':'#D97706','ADMIN_LOGIN':'#DC2626','ELECTION_STATUS_CHANGED':'#FF6B00','FACE_VERIFY_FAILED':'#DC2626','VOTE_BLOCKED_DUPLICATE':'#DC2626','ADMIN_LOGIN_FAILED':'#DC2626'};
+    var h='';
+    logs.slice(0,20).forEach(function(l){
+      var col=logColors[l.action]||'#6B7280';
+      h+='<div class="log-item" style="border-left-color:'+col+'">'+
+        '<div class="log-action" style="color:'+col+'">'+l.action+'</div>'+
+        '<div class="log-meta">'+l.name+' — '+new Date(l.timestamp).toLocaleString('en-IN')+'</div>'+
+      '</div>';
+    });
+    document.getElementById('auditLog').innerHTML=h;
+  }).catch(function(){});
+
+  loadTurnoutGraph();
+}
+
+loadElectionStatus();
+go();
+setInterval(go,5000);
+setInterval(loadElectionStatus,10000);
+</script>
+</body>
+</html>

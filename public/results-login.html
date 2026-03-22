@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Access Results — ECI</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--saffron:#FF6B00;--navy:#002B5B;--light:#F8F5F0;--text:#1A1A2E;--muted:#6B7280}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans',sans-serif;background:var(--navy);color:#fff;min-height:100vh;display:flex;flex-direction:column}
+.flag-bar{height:5px;background:linear-gradient(90deg,#FF9933 33.3%,#fff 33.3%,#fff 66.6%,#138808 66.6%)}
+.wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+.box{background:#fff;border-radius:20px;padding:40px;width:100%;max-width:440px;color:var(--text)}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:28px;justify-content:center}
+.logo-icon{width:52px;height:52px;background:var(--navy);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#C8962A;font-weight:800;font-size:16px}
+.title{font-size:22px;font-weight:800;color:var(--navy);font-family:'Noto Serif',serif;margin-bottom:6px;text-align:center}
+.sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:28px}
+.tabs{display:flex;background:#F3F4F6;border-radius:10px;padding:4px;margin-bottom:24px;gap:4px}
+.tab{flex:1;padding:10px;text-align:center;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted);transition:all .2s}
+.tab.active{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:700;color:var(--navy);margin-bottom:8px;display:block;text-transform:uppercase;letter-spacing:0.5px}
+.form-input{width:100%;padding:13px 16px;border-radius:10px;border:1.5px solid #E5E7EB;background:#fff;color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:all .2s}
+.form-input:focus{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(255,107,0,0.1)}
+.btn{width:100%;padding:14px;border-radius:10px;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;margin-top:4px}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--saffron);color:#fff;box-shadow:0 4px 16px rgba(255,107,0,0.25)}
+.btn-navy{background:var(--navy);color:#fff}
+.status{padding:12px 16px;border-radius:10px;font-size:13px;font-weight:500;text-align:center;margin-top:12px}
+.status.error{background:#FEE2E2;color:#991B1B}
+.status.loading{background:#FEF9C3;color:#854D0E}
+.status.success{background:#DCFCE7;color:#166534}
+.notice{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:10px;padding:12px 16px;font-size:12px;color:#1E40AF;margin-bottom:20px;line-height:1.6}
+.webcam-wrap{position:relative;border-radius:12px;overflow:hidden;border:2px solid #E5E7EB;background:#000;margin-bottom:12px}
+#video{width:100%;display:block;min-height:200px;object-fit:cover}
+#overlay{position:absolute;top:0;left:0;width:100%;height:100%}
+.cam-label{position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.7);color:#fff;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;z-index:2;display:flex;align-items:center;gap:5px}
+.rec{width:6px;height:6px;background:#ef4444;border-radius:50%;animation:p 1.5s infinite}
+@keyframes p{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.4)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+footer{background:rgba(0,0,0,0.2);color:rgba(255,255,255,0.4);padding:16px;text-align:center;font-size:11px}
+</style>
+</head>
+<body>
+<div class="flag-bar"></div>
+<div class="wrap">
+  <div class="box">
+    <div class="logo">
+      <div class="logo-icon">ECI</div>
+      <div>
+        <div style="font-size:15px;font-weight:800;color:var(--navy);font-family:'Noto Serif',serif">Election Commission of India</div>
+        <div style="font-size:11px;color:var(--muted)">Results Access Portal</div>
+      </div>
+    </div>
+    <div class="title">View Election Results</div>
+    <div class="sub">You must be authenticated to view live results</div>
+
+    <div class="tabs">
+      <div class="tab active" id="tab1" onclick="switchTab('voter')">Voter (Face Scan)</div>
+      <div class="tab" id="tab2" onclick="switchTab('admin')">Admin Login</div>
+    </div>
+
+    <!-- Voter tab -->
+    <div id="voterTab">
+      <div class="notice">You must have already voted to view results. Verify your face to access.</div>
+      <div class="webcam-wrap">
+        <video id="video" autoplay muted playsinline></video>
+        <canvas id="overlay"></canvas>
+        <div class="cam-label"><div class="rec"></div>Camera</div>
+      </div>
+      <button class="btn btn-primary" id="faceBtn" onclick="verifyFace()" disabled>Verify Face & View Results</button>
+      <div class="status" id="faceStatus" style="display:none"></div>
+    </div>
+
+    <!-- Admin tab -->
+    <div id="adminTab" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" class="form-input" id="username" placeholder="admin" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" id="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()" />
+      </div>
+      <button class="btn btn-navy" onclick="adminLogin()">Login as Admin</button>
+      <div class="status" id="adminStatus" style="display:none"></div>
+    </div>
+  </div>
+</div>
+<footer>© 2024 Election Commission of India — Secure Results Portal</footer>
+
+<script src="/face-api.min.js"></script>
+<script>
+var currentTab = 'voter';
+
+// Check if already logged in
+var existingToken = sessionStorage.getItem('eciToken');
+if(existingToken){
+  window.location.href = 'results.html';
+}
+
+function switchTab(tab){
+  currentTab = tab;
+  document.getElementById('voterTab').style.display = tab==='voter'?'block':'none';
+  document.getElementById('adminTab').style.display = tab==='admin'?'block':'none';
+  document.getElementById('tab1').className = 'tab'+(tab==='voter'?' active':'');
+  document.getElementById('tab2').className = 'tab'+(tab==='admin'?' active':'');
+}
+
+// Load face models
+window.onload = async function(){
+  try{
+    var u = window.location.origin+'/models';
+    setFaceStatus('Loading AI models...','loading');
+    await faceapi.nets.tinyFaceDetector.loadFromUri(u);
+    await faceapi.nets.faceLandmark68Net.loadFromUri(u);
+    await faceapi.nets.faceRecognitionNet.loadFromUri(u);
+    var s = await navigator.mediaDevices.getUserMedia({video:true});
+    var v = document.getElementById('video');
+    v.srcObject = s;
+    v.onloadedmetadata = function(){
+      document.getElementById('overlay').width = v.videoWidth;
+      document.getElementById('overlay').height = v.videoHeight;
+      document.getElementById('faceBtn').disabled = false;
+      setFaceStatus('Camera ready! Click verify to access results.','success');
+      startLoop();
+    };
+  }catch(e){
+    setFaceStatus('Camera error: '+e.message,'error');
+  }
+};
+
+function startLoop(){
+  var v=document.getElementById('video'),c=document.getElementById('overlay');
+  setInterval(async function(){
+    try{
+      var d=await faceapi.detectAllFaces(v,new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks();
+      var ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+      faceapi.draw.drawDetections(c,faceapi.resizeResults(d,{width:c.width,height:c.height}));
+    }catch(e){}
+  },300);
+}
+
+async function verifyFace(){
+  document.getElementById('faceBtn').disabled = true;
+  setFaceStatus('Scanning face...','loading');
+  try{
+    var v = document.getElementById('video');
+    var det = await faceapi.detectSingleFace(v, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+    if(!det){
+      setFaceStatus('No face detected. Look at camera.','error');
+      document.getElementById('faceBtn').disabled = false;
+      return;
+    }
+    var r = await fetch('/api/verify',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({descriptor: Array.from(det.descriptor)})
+    });
+    var d = await r.json();
+    if(d.verified && d.token){
+      sessionStorage.setItem('eciToken', d.token);
+      sessionStorage.setItem('eciRole', 'voter');
+      sessionStorage.setItem('eciVoterName', d.voterName);
+      setFaceStatus('Verified! Redirecting to results...','success');
+      setTimeout(function(){ window.location.href = 'results.html'; }, 1000);
+    } else {
+      setFaceStatus(d.message,'error');
+      document.getElementById('faceBtn').disabled = false;
+    }
+  }catch(e){
+    setFaceStatus('Error: '+e.message,'error');
+    document.getElementById('faceBtn').disabled = false;
+  }
+}
+
+async function adminLogin(){
+  var username = document.getElementById('username').value.trim();
+  var password = document.getElementById('password').value.trim();
+  if(!username||!password){setAdminStatus('Enter both fields.','error');return;}
+  setAdminStatus('Verifying...','loading');
+  try{
+    var r = await fetch('/api/admin/login',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({username, password})
+    });
+    var d = await r.json();
+    if(d.success){
+      sessionStorage.setItem('eciToken', d.token);
+      sessionStorage.setItem('eciRole', 'admin');
+      setAdminStatus('Login successful! Redirecting...','success');
+      setTimeout(function(){ window.location.href = 'results.html'; }, 1000);
+    } else {
+      setAdminStatus(d.message,'error');
+    }
+  }catch(e){
+    setAdminStatus('Error: '+e.message,'error');
+  }
+}
+
+function setFaceStatus(msg,type){
+  var el=document.getElementById('faceStatus');
+  el.textContent=msg; el.className='status '+type; el.style.display='block';
+}
+function setAdminStatus(msg,type){
+  var el=document.getElementById('adminStatus');
+  el.textContent=msg; el.className='status '+type; el.style.display='block';
+}
+</script>
+</body>
+</html>

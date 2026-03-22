@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — ECI</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--saffron:#FF6B00;--navy:#002B5B;--bg:#F8F5F0;--card:#fff;--text:#1A1A2E;--muted:#6B7280;--border:#E5E7EB;--input-bg:#fff}
+[data-theme="dark"]{--bg:#0f1117;--card:#1a1d2e;--text:#e2e8f0;--muted:#94a3b8;--border:#2d3748;--input-bg:#252836}
+*{box-sizing:border-box;margin:0;padding:0;transition:background .3s,color .3s}
+body{font-family:'Noto Sans',sans-serif;background:var(--navy);min-height:100vh;display:flex;flex-direction:column}
+.flag-bar{height:5px;background:linear-gradient(90deg,#FF9933 33.3%,#fff 33.3%,#fff 66.6%,#138808 66.6%)}
+.wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+.box{background:var(--card);border-radius:20px;padding:40px;width:100%;max-width:420px;color:var(--text)}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:28px;justify-content:center}
+.logo-icon{width:52px;height:52px;background:#002B5B;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#C8962A;font-weight:800;font-size:16px}
+.title{font-size:22px;font-weight:800;color:var(--text);font-family:'Noto Serif',serif;margin-bottom:6px;text-align:center}
+.sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:28px}
+.form-group{margin-bottom:16px}
+.form-label{font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px;display:block;text-transform:uppercase;letter-spacing:0.5px}
+.form-input{width:100%;padding:13px 16px;border-radius:10px;border:1.5px solid var(--border);background:var(--input-bg);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:all .2s}
+.form-input:focus{border-color:#FF6B00;box-shadow:0 0 0 3px rgba(255,107,0,0.1)}
+.btn{width:100%;padding:14px;border-radius:10px;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;background:#FF6B00;color:#fff;box-shadow:0 4px 16px rgba(255,107,0,0.25)}
+.btn:hover:not(:disabled){background:#e55a00;transform:translateY(-1px)}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.status{padding:12px 16px;border-radius:10px;font-size:13px;font-weight:500;text-align:center;margin-top:14px}
+.status.error{background:#FEE2E2;color:#991B1B}
+.status.loading{background:#FEF9C3;color:#854D0E}
+.status.success{background:#DCFCE7;color:#166534}
+.hint{background:rgba(0,43,91,0.05);border:1px solid rgba(0,43,91,0.1);border-radius:10px;padding:12px 16px;font-size:12px;color:var(--muted);margin-top:20px;text-align:center;line-height:1.6}
+.attempts-bar{height:4px;background:#FEE2E2;border-radius:2px;margin-top:8px;overflow:hidden}
+.attempts-fill{height:100%;background:#DC2626;border-radius:2px;transition:width .3s}
+.dark-toggle{position:fixed;bottom:20px;right:20px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:8px 16px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600}
+footer{background:rgba(0,0,0,0.2);color:rgba(255,255,255,0.4);padding:16px;text-align:center;font-size:11px}
+</style>
+</head>
+<body>
+<script>
+if(sessionStorage.getItem('eciAdminToken')&&sessionStorage.getItem('eciAdminRole')==='admin'){
+  window.location.href='admin.html';
+}
+</script>
+<div class="flag-bar"></div>
+<div class="wrap">
+  <div class="box">
+    <div class="logo">
+      <div class="logo-icon">ECI</div>
+      <div>
+        <div style="font-size:15px;font-weight:800;color:var(--text);font-family:'Noto Serif',serif">Election Commission of India</div>
+        <div style="font-size:11px;color:var(--muted)">Restricted Admin Access</div>
+      </div>
+    </div>
+    <div class="title">Admin Login</div>
+    <div class="sub">Authorised personnel only. All login attempts are logged.</div>
+    <div class="form-group">
+      <label class="form-label">Username</label>
+      <input type="text" class="form-input" id="username" placeholder="Enter admin username" autocomplete="off"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input type="password" class="form-input" id="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')login()"/>
+    </div>
+    <div id="attemptsWrap" style="display:none;margin-bottom:12px">
+      <div style="font-size:11px;color:#DC2626;margin-bottom:4px" id="attemptsText"></div>
+      <div class="attempts-bar"><div class="attempts-fill" id="attemptsFill" style="width:0%"></div></div>
+    </div>
+    <button class="btn" id="loginBtn" onclick="login()">Login to Admin Panel</button>
+    <div class="status" id="status" style="display:none"></div>
+    <div class="hint">Contact your system administrator for access credentials.</div>
+    <a href="index.html" style="display:block;text-align:center;margin-top:16px;color:#FF6B00;font-size:13px;font-weight:600;text-decoration:none">← Back to Home</a>
+  </div>
+</div>
+<footer>© 2024 Election Commission of India — All access attempts are logged and monitored</footer>
+<button class="dark-toggle" onclick="toggleDark()" id="darkBtn">🌙 Dark</button>
+<script>
+var attempts=0;
+var dark=localStorage.getItem('eciDark')==='true';
+if(dark)document.documentElement.setAttribute('data-theme','dark');
+document.getElementById('darkBtn').textContent=dark?'☀️ Light':'🌙 Dark';
+function toggleDark(){
+  dark=!dark;
+  localStorage.setItem('eciDark',dark);
+  document.documentElement.setAttribute('data-theme',dark?'dark':'light');
+  document.getElementById('darkBtn').textContent=dark?'☀️ Light':'🌙 Dark';
+}
+async function login(){
+  var username=document.getElementById('username').value.trim();
+  var password=document.getElementById('password').value.trim();
+  if(!username||!password){showS('Please enter both fields.','error');return;}
+  showS('Verifying credentials...','loading');
+  document.getElementById('loginBtn').disabled=true;
+  try{
+    var r=await fetch('/api/admin/login',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username,password})
+    });
+    var d=await r.json();
+    if(d.success){
+      sessionStorage.setItem('eciAdminToken',d.token);
+      sessionStorage.setItem('eciAdminRole','admin');
+      showS('Login successful! Redirecting...','success');
+      setTimeout(function(){window.location.href='admin.html';},800);
+    }else{
+      attempts++;
+      var remaining=5-attempts;
+      document.getElementById('attemptsWrap').style.display='block';
+      document.getElementById('attemptsText').textContent=remaining>0?remaining+' attempts remaining before lockout':'Account locked for 15 minutes';
+      document.getElementById('attemptsFill').style.width=(attempts/5*100)+'%';
+      showS(d.message,'error');
+      document.getElementById('loginBtn').disabled=false;
+      if(attempts>=5){
+        document.getElementById('loginBtn').disabled=true;
+        document.getElementById('loginBtn').textContent='Locked — Try again in 15 minutes';
+      }
+    }
+  }catch(e){
+    showS('Error: '+e.message,'error');
+    document.getElementById('loginBtn').disabled=false;
+  }
+}
+function showS(msg,type){
+  var el=document.getElementById('status');
+  el.textContent=msg;el.className='status '+type;el.style.display='block';
+}
+</script>
+</body>
+</html>

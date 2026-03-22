@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voter Registration — ECI</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--saffron:#FF6B00;--green:#046A38;--navy:#002B5B;--bg:#F8F5F0;--card:#fff;--text:#1A1A2E;--muted:#6B7280;--border:#E5E7EB;--input-bg:#fff}
+[data-theme="dark"]{--bg:#0f1117;--card:#1a1d2e;--text:#e2e8f0;--muted:#94a3b8;--border:#2d3748;--input-bg:#252836}
+*{box-sizing:border-box;margin:0;padding:0;transition:background .3s,color .3s}
+body{font-family:'Noto Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.top-strip{background:#002B5B;color:rgba(255,255,255,0.8);font-size:11px;padding:6px 24px;display:flex;justify-content:space-between}
+.top-strip a{color:rgba(255,255,255,0.8);text-decoration:none;margin-left:16px}
+header{background:var(--card);border-bottom:4px solid var(--saffron);box-shadow:0 2px 12px rgba(0,0,0,0.08)}
+.header-inner{max-width:1100px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
+.flag-bar{height:5px;background:linear-gradient(90deg,#FF9933 33.3%,#fff 33.3%,#fff 66.6%,#138808 66.6%)}
+nav{background:#002B5B}
+.nav-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+.nav-links{display:flex}
+.nav-item{padding:12px 18px;color:rgba(255,255,255,0.7);font-size:13px;font-weight:500;text-decoration:none;border-bottom:3px solid transparent;transition:all .2s}
+.nav-item:hover,.nav-item.active{color:#fff;border-bottom-color:#FF6B00}
+.dark-toggle{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:#fff;padding:6px 12px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600}
+.page-hero{background:linear-gradient(135deg,#002B5B,#003d7a);padding:40px 24px;color:#fff}
+.page-hero-inner{max-width:1100px;margin:0 auto}
+.main{max-width:1100px;margin:0 auto;padding:40px 24px}
+.layout{display:grid;grid-template-columns:1fr 380px;gap:32px}
+.card{background:var(--card);border-radius:16px;padding:28px;border:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,0.04);margin-bottom:20px}
+.card-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:6px}
+.card-subtitle{font-size:13px;color:var(--muted);margin-bottom:24px}
+.webcam-wrap{position:relative;border-radius:12px;overflow:hidden;border:2px solid var(--border);background:#0a0a0a;margin-bottom:16px}
+#video2{width:100%;display:block;min-height:280px;object-fit:cover}
+#overlay2{position:absolute;top:0;left:0;width:100%;height:100%}
+.cam-label{position:absolute;top:12px;left:12px;background:rgba(0,0,0,0.7);color:#fff;font-size:11px;font-weight:600;padding:5px 12px;border-radius:20px;display:flex;align-items:center;gap:5px;z-index:2}
+.rec-dot{width:6px;height:6px;background:#ef4444;border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.4)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}
+.cam-guide{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.7);color:rgba(255,255,255,0.8);font-size:11px;padding:5px 14px;border-radius:20px;z-index:2;white-space:nowrap}
+.form-group{margin-bottom:18px}
+.form-label{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;display:block}
+.form-input{width:100%;padding:12px 16px;border-radius:10px;border:1.5px solid var(--border);background:var(--input-bg);color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:all .2s}
+.form-input:focus{border-color:#FF6B00;box-shadow:0 0 0 3px rgba(255,107,0,0.1)}
+.btn{width:100%;padding:14px;border-radius:10px;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn:disabled{opacity:0.4;cursor:not-allowed}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn-primary{background:#FF6B00;color:#fff;box-shadow:0 4px 16px rgba(255,107,0,0.25)}
+.btn-secondary{background:#002B5B;color:#fff}
+.status{padding:12px 16px;border-radius:10px;font-size:13px;font-weight:500;text-align:center;margin-top:12px}
+.status.idle{background:rgba(0,0,0,0.04);color:var(--muted)}
+.status.loading{background:#FEF9C3;color:#854D0E}
+.status.success{background:#DCFCE7;color:#166534}
+.status.error{background:#FEE2E2;color:#991B1B}
+.notice{background:#FFF7ED;border:1px solid rgba(255,107,0,0.2);border-radius:10px;padding:14px 16px;font-size:13px;color:#9A3412;margin-bottom:20px}
+.voter-list-item{display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(0,0,0,0.02);border-radius:10px;margin-bottom:8px;border:1px solid var(--border)}
+.voter-avatar{width:36px;height:36px;background:#002B5B;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;flex-shrink:0}
+.voter-status-badge{margin-left:auto;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+.voted{background:#DCFCE7;color:#166534}
+.pending{background:#FEF9C3;color:#854D0E}
+/* QR Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000;display:none}
+.modal-box{background:var(--card);border-radius:20px;padding:32px;max-width:380px;width:90%;text-align:center}
+.modal-title{font-size:20px;font-weight:800;color:var(--text);margin-bottom:8px;font-family:'Noto Serif',serif}
+.modal-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.qr-img{width:200px;height:200px;border-radius:12px;border:4px solid var(--border);margin:0 auto 16px}
+.modal-voter-name{font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px}
+.modal-voter-id{font-size:11px;color:var(--muted);font-family:monospace}
+footer{background:#002B5B;color:rgba(255,255,255,0.5);padding:24px;text-align:center;font-size:12px;margin-top:40px}
+@media(max-width:768px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top-strip">
+  <span>ECI — Voter Registration</span>
+  <div><a href="index.html">Home</a><a href="vote.html">Vote</a><a href="admin-login.html">Admin</a></div>
+</div>
+<header>
+  <div class="header-inner">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:44px;height:44px;background:#002B5B;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#C8962A;font-weight:800;font-size:14px">ECI</div>
+      <div>
+        <div style="font-size:18px;font-weight:800;color:var(--text);font-family:'Noto Serif',serif">Election Commission of India</div>
+        <div style="font-size:11px;color:var(--muted)">Voter Registration Portal</div>
+      </div>
+    </div>
+    <a href="vote.html" style="background:#FF6B00;color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none">Go to Vote</a>
+  </div>
+</header>
+<div class="flag-bar"></div>
+<nav>
+  <div class="nav-inner">
+    <div class="nav-links">
+      <a href="index.html" class="nav-item">Home</a>
+      <a href="register.html" class="nav-item active">Register</a>
+      <a href="vote.html" class="nav-item">Cast Vote</a>
+      <a href="admin-login.html" class="nav-item">Admin</a>
+    </div>
+    <button class="dark-toggle" onclick="toggleDark()" id="darkBtn">🌙 Dark</button>
+  </div>
+</nav>
+<div class="page-hero">
+  <div class="page-hero-inner">
+    <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:8px">Home / Voter Registration</div>
+    <h2 style="font-size:28px;font-weight:800;font-family:'Noto Serif',serif;margin-bottom:6px">Voter Registration</h2>
+    <p style="font-size:14px;color:rgba(255,255,255,0.6)">Register voters before election day. A QR voter ID is generated automatically.</p>
+  </div>
+</div>
+<div class="main">
+  <div class="layout">
+    <div>
+      <div class="card">
+        <div class="card-title">Register New Voter</div>
+        <div class="card-subtitle">Enter voter name, capture face, and receive QR voter ID card.</div>
+        <div class="notice">⚠️ Each person can only register once. Please look at camera clearly.</div>
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          <input type="text" class="form-input" id="voterName" placeholder="e.g. Ramesh Kumar Sharma" />
+        </div>
+        <div class="webcam-wrap">
+          <video id="video2" autoplay muted playsinline></video>
+          <canvas id="overlay2"></canvas>
+          <div class="cam-label"><div class="rec-dot"></div>Registration Camera</div>
+          <div class="cam-guide">Face camera directly with good lighting</div>
+        </div>
+        <button class="btn btn-primary" id="regBtn" onclick="registerVoter()">📸 Capture Face & Register</button>
+        <div class="status idle" id="regStatus">Enter voter name, look at camera, then click the button.</div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-title">Registered Voters</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+          <div style="background:rgba(0,0,0,0.03);border-radius:10px;padding:14px;text-align:center;border:1px solid var(--border)">
+            <div style="font-size:24px;font-weight:800;color:var(--text)" id="totalReg">0</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">Registered</div>
+          </div>
+          <div style="background:#DCFCE7;border-radius:10px;padding:14px;text-align:center">
+            <div style="font-size:24px;font-weight:800;color:#166534" id="totalVoted">0</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px">Voted</div>
+          </div>
+        </div>
+        <div id="voterList"><div style="color:var(--muted);font-size:13px;text-align:center;padding:20px">Loading...</div></div>
+        <button class="btn btn-secondary" onclick="loadVoters()" style="margin-top:12px;padding:10px">Refresh List</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Registration Guide</div>
+        <div style="font-size:13px;color:var(--muted);line-height:2">
+          ✅ Enter full name clearly<br>
+          ✅ Good lighting, face camera directly<br>
+          ✅ Remove glasses if possible<br>
+          ✅ One registration per person<br>
+          ✅ QR voter ID generated automatically<br>
+          ❌ Do not register same person twice
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR Modal -->
+<div class="modal-overlay" id="qrModal">
+  <div class="modal-box">
+    <div class="modal-title">🪪 Voter ID Generated!</div>
+    <div class="modal-sub">Show this QR code during voting for quick verification</div>
+    <img id="qrImage" class="qr-img" src="" alt="QR Code" />
+    <div class="modal-voter-name" id="qrVoterName">—</div>
+    <div class="modal-voter-id" id="qrVoterId">—</div>
+    <div style="margin-top:20px;display:grid;gap:10px">
+      <button onclick="printQR()" style="background:#FF6B00;color:#fff;border:none;padding:12px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;width:100%">🖨️ Print Voter ID</button>
+      <button onclick="closeQR()" style="background:transparent;color:var(--muted);border:1px solid var(--border);padding:12px;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;width:100%">Close</button>
+    </div>
+  </div>
+</div>
+
+<footer>© 2024 Election Commission of India — Voter Registration</footer>
+
+<script src="/face-api.min.js"></script>
+<script>
+
+
+
+var dark = localStorage.getItem('eciDark') === 'true';
+if(dark) document.documentElement.setAttribute('data-theme','dark');
+document.getElementById('darkBtn').textContent = dark ? '☀️ Light' : '🌙 Dark';
+
+function toggleDark(){
+  dark = !dark;
+  localStorage.setItem('eciDark', dark);
+  document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+  document.getElementById('darkBtn').textContent = dark ? '☀️ Light' : '🌙 Dark';
+}
+
+async function init(){
+  try{
+    setS('⏳ Loading AI models...','loading');
+    var u = window.location.origin + '/models';
+    await faceapi.nets.tinyFaceDetector.loadFromUri(u);
+    await faceapi.nets.faceLandmark68Net.loadFromUri(u);
+    await faceapi.nets.faceRecognitionNet.loadFromUri(u);
+    var s = await navigator.mediaDevices.getUserMedia({video:{width:640,height:480}});
+    var v = document.getElementById('video2');
+    v.srcObject = s;
+    v.onloadedmetadata = function(){
+      document.getElementById('overlay2').width = v.videoWidth;
+      document.getElementById('overlay2').height = v.videoHeight;
+      setS('✅ Camera ready. Enter name and capture face.','success');
+      startLoop();
+    };
+  }catch(e){ setS('❌ Error: '+e.message,'error'); }
+}
+
+function startLoop(){
+  var v = document.getElementById('video2'), c = document.getElementById('overlay2');
+  setInterval(async function(){
+    try{
+      var d = await faceapi.detectAllFaces(v, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks();
+      var ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+      faceapi.draw.drawDetections(c, faceapi.resizeResults(d, {width:c.width,height:c.height}));
+    }catch(e){}
+  },300);
+}
+
+async function registerVoter(){
+  var name = document.getElementById('voterName').value.trim();
+  if(!name){ setS('❌ Please enter voter name.','error'); return; }
+  setS('🔍 Scanning face...','loading');
+  document.getElementById('regBtn').disabled = true;
+  try{
+    var det = await faceapi.detectSingleFace(document.getElementById('video2'), new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+    if(!det){ setS('❌ No face detected. Look at camera.','error'); document.getElementById('regBtn').disabled=false; return; }
+    var r = await fetch('/api/register',{
+      method:'POST',
+      headers:{'Content-Type':'application/json',},
+      body:JSON.stringify({name, descriptor:Array.from(det.descriptor)})
+    });
+    var d = await r.json();
+    if(d.success){
+      setS('✅ '+name+' registered! QR Voter ID generated.','success');
+      document.getElementById('voterName').value = '';
+      // Show QR modal
+      document.getElementById('qrImage').src = d.qrCode;
+      document.getElementById('qrVoterName').textContent = name;
+      document.getElementById('qrVoterId').textContent = 'Voter ID: '+d.voterId;
+      document.getElementById('qrModal').style.display = 'flex';
+      loadVoters();
+    }else{
+      setS('❌ '+d.message,'error');
+    }
+  }catch(e){ setS('❌ Error: '+e.message,'error'); }
+  document.getElementById('regBtn').disabled = false;
+}
+
+function closeQR(){
+  document.getElementById('qrModal').style.display = 'none';
+}
+
+function printQR(){
+  var name = document.getElementById('qrVoterName').textContent;
+  var id = document.getElementById('qrVoterId').textContent;
+  var img = document.getElementById('qrImage').src;
+  var w = window.open('','_blank');
+  w.document.write('<html><body style="text-align:center;font-family:sans-serif;padding:40px">'+
+    '<h2>🇮🇳 Election Commission of India</h2>'+
+    '<h3>Voter ID Card</h3>'+
+    '<img src="'+img+'" style="width:200px;height:200px;border:3px solid #ccc;border-radius:12px;margin:16px 0"><br>'+
+    '<h2>'+name+'</h2>'+
+    '<p style="color:#666">'+id+'</p>'+
+    '<p style="color:#999;font-size:12px;margin-top:20px">Show this QR at the voting terminal for quick verification</p>'+
+    '<script>window.print();<\/script></body></html>');
+  w.document.close();
+}
+
+async function loadVoters(){
+  try{
+    var r = await fetch('/api/voters/public');
+    var voters = await r.json();
+    var voted = voters.filter(function(v){return v.hasVoted;}).length;
+    document.getElementById('totalReg').textContent = voters.length;
+    document.getElementById('totalVoted').textContent = voted;
+    var list = document.getElementById('voterList');
+    if(voters.length===0){
+      list.innerHTML='<div style="color:var(--muted);font-size:13px;text-align:center;padding:20px">No voters registered yet.</div>';
+      return;
+    }
+    list.innerHTML = voters.map(function(v){
+      return '<div class="voter-list-item">'+
+        '<div class="voter-avatar">'+v.name.charAt(0).toUpperCase()+'</div>'+
+        '<div><div style="font-size:14px;font-weight:600;color:var(--text)">'+v.name+'</div></div>'+
+        '<div class="voter-status-badge '+(v.hasVoted?'voted':'pending')+'">'+(v.hasVoted?'✓ Voted':'Pending')+'</div>'+
+      '</div>';
+    }).join('');
+  }catch(e){ console.error(e); }
+}
+
+function setS(msg,type){ var el=document.getElementById('regStatus'); el.textContent=msg; el.className='status '+type; }
+window.onload = function(){ init(); loadVoters(); };
+</script>
+</body>
+</html>

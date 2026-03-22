@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECI — Election Commission of India | Digital Voting</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--saffron:#FF6B00;--green:#046A38;--navy:#002B5B;--gold:#C8962A;--light:#F8F5F0;--white:#FFFFFF;--text:#1A1A2E;--muted:#6B7280}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans',sans-serif;background:var(--light);color:var(--text)}
+.top-strip{background:var(--navy);color:rgba(255,255,255,0.8);font-size:11px;padding:6px 24px;display:flex;justify-content:space-between;align-items:center}
+.top-strip a{color:rgba(255,255,255,0.8);text-decoration:none;margin-left:16px}
+.top-strip a:hover{color:#fff}
+header{background:#fff;border-bottom:4px solid var(--saffron);box-shadow:0 2px 12px rgba(0,0,0,0.08)}
+.header-inner{max-width:1200px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.logo-area{display:flex;align-items:center;gap:16px}
+.emblem{width:72px;height:72px}
+.org-name h1{font-size:22px;font-weight:800;color:var(--navy);font-family:'Noto Serif',serif}
+.org-name p{font-size:13px;color:var(--muted);margin-top:2px}
+.org-name .hindi{font-size:14px;color:var(--saffron);font-weight:600;margin-top:2px}
+.header-actions{display:flex;gap:12px}
+.btn{padding:10px 22px;border-radius:6px;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--saffron);color:#fff}
+.btn-primary:hover{background:#e55a00}
+.btn-outline{background:transparent;color:var(--navy);border:2px solid var(--navy)}
+.btn-outline:hover{background:var(--navy);color:#fff}
+.flag-bar{height:6px;background:linear-gradient(90deg,#FF9933 33.3%,#fff 33.3%,#fff 66.6%,#138808 66.6%)}
+nav{background:var(--navy)}
+.nav-inner{max-width:1200px;margin:0 auto;display:flex}
+.nav-item{padding:14px 20px;color:rgba(255,255,255,0.8);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;border-bottom:3px solid transparent;text-decoration:none;display:block}
+.nav-item:hover,.nav-item.active{color:#fff;border-bottom-color:var(--saffron);background:rgba(255,255,255,0.05)}
+.hero{background:linear-gradient(135deg,var(--navy) 0%,#003d7a 50%,#002050 100%);color:#fff;padding:60px 24px;position:relative;overflow:hidden}
+.hero-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;position:relative}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,107,0,0.2);border:1px solid rgba(255,107,0,0.4);color:#FFB347;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;margin-bottom:20px}
+.live-pulse{width:8px;height:8px;background:#4ade80;border-radius:50%;animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,0.4)}50%{box-shadow:0 0 0 8px rgba(74,222,128,0)}}
+.hero h2{font-size:40px;font-weight:800;line-height:1.2;margin-bottom:16px;font-family:'Noto Serif',serif}
+.hero h2 span{color:var(--saffron)}
+.hero p{font-size:16px;color:rgba(255,255,255,0.7);line-height:1.7;margin-bottom:32px}
+.hero-btns{display:flex;gap:14px;flex-wrap:wrap}
+.btn-hero-primary{background:var(--saffron);color:#fff;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .2s}
+.btn-hero-primary:hover{background:#e55a00;transform:translateY(-2px)}
+.btn-hero-secondary{background:rgba(255,255,255,0.1);color:#fff;border:2px solid rgba(255,255,255,0.3);padding:14px 28px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .2s}
+.btn-hero-secondary:hover{background:rgba(255,255,255,0.2)}
+.live-card{background:rgba(255,255,255,0.08);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:28px}
+.live-card-title{font-size:13px;font-weight:700;color:rgba(255,255,255,0.5);letter-spacing:1px;text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.stat-item{background:rgba(255,255,255,0.06);border-radius:12px;padding:16px;text-align:center}
+.stat-num{font-size:28px;font-weight:800;color:#fff}
+.stat-label{font-size:11px;color:rgba(255,255,255,0.4);margin-top:4px}
+.party-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06)}
+.party-row:last-child{border:none}
+.party-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.party-name-mini{font-size:13px;color:rgba(255,255,255,0.8);flex:1}
+.party-bar-mini{flex:1;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden}
+.party-bar-fill-mini{height:100%;border-radius:2px;transition:width 1s}
+.party-votes-mini{font-size:13px;font-weight:700;color:#fff}
+.features{background:#fff;padding:60px 24px}
+.features-inner{max-width:1200px;margin:0 auto}
+.section-header{text-align:center;margin-bottom:48px}
+.section-tag{display:inline-block;background:rgba(255,107,0,0.1);color:var(--saffron);font-size:12px;font-weight:700;padding:4px 14px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+.section-title{font-size:30px;font-weight:800;color:var(--navy);font-family:'Noto Serif',serif;margin-bottom:8px}
+.section-subtitle{font-size:15px;color:var(--muted);max-width:500px;margin:0 auto}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.feature-card{background:var(--light);border-radius:16px;padding:28px;border:1px solid rgba(0,0,0,0.06);transition:all .3s}
+.feature-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,43,91,0.12)}
+.feature-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:16px}
+.feature-title{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.feature-desc{font-size:13px;color:var(--muted);line-height:1.6}
+.how-it-works{background:var(--navy);padding:60px 24px}
+.how-inner{max-width:1200px;margin:0 auto}
+.steps-row{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:48px;position:relative}
+.steps-row::before{content:'';position:absolute;top:28px;left:12.5%;right:12.5%;height:2px;background:rgba(255,255,255,0.1)}
+.step-item{text-align:center;position:relative;padding:0 16px}
+.step-num{width:56px;height:56px;border-radius:50%;background:var(--saffron);color:#fff;font-size:20px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;position:relative;z-index:1}
+.step-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:8px}
+.step-desc{font-size:12px;color:rgba(255,255,255,0.5);line-height:1.5}
+.step-link{display:inline-block;margin-top:12px;color:var(--saffron);font-size:12px;font-weight:600;text-decoration:none}
+.step-link:hover{text-decoration:underline}
+.standings{padding:60px 24px;background:#fff}
+.standings-inner{max-width:1200px;margin:0 auto}
+.standings-grid{display:grid;grid-template-columns:2fr 1fr;gap:32px}
+.candidate-standing{display:flex;align-items:center;gap:16px;padding:16px;background:var(--light);border-radius:12px;margin-bottom:12px;border:1px solid rgba(0,0,0,0.06);transition:all .2s}
+.candidate-standing:hover{border-color:var(--saffron);background:#fff}
+.rank-badge{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0}
+.cand-details{flex:1}
+.cand-standing-name{font-size:15px;font-weight:700;color:var(--navy)}
+.cand-standing-party{font-size:12px;color:var(--muted);margin-top:2px}
+.cand-vote-info{text-align:right}
+.cand-vote-num{font-size:18px;font-weight:800;color:var(--navy)}
+.cand-vote-pct{font-size:11px;color:var(--muted)}
+.progress-bar{height:6px;background:#E5E7EB;border-radius:3px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;border-radius:3px;transition:width 1.2s}
+.side-stats{display:grid;gap:16px}
+.side-stat-card{background:var(--light);border-radius:16px;padding:20px;border:1px solid rgba(0,0,0,0.06);text-align:center}
+.side-stat-num{font-size:36px;font-weight:800;color:var(--navy);font-family:'Noto Serif',serif}
+.side-stat-label{font-size:13px;color:var(--muted);margin-top:4px}
+.side-stat-sub{font-size:11px;color:var(--saffron);margin-top:4px;font-weight:600}
+footer{background:var(--navy);color:rgba(255,255,255,0.6);padding:40px 24px}
+.footer-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px}
+.footer-brand h3{color:#fff;font-size:16px;font-weight:700;margin-bottom:8px;font-family:'Noto Serif',serif}
+.footer-brand p{font-size:13px;line-height:1.6}
+.footer-links h4{color:#fff;font-size:13px;font-weight:700;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px}
+.footer-links a{display:block;color:rgba(255,255,255,0.5);font-size:13px;text-decoration:none;margin-bottom:8px;transition:color .2s}
+.footer-links a:hover{color:#fff}
+.footer-bottom{max-width:1200px;margin:24px auto 0;padding-top:24px;border-top:1px solid rgba(255,255,255,0.1);display:flex;justify-content:space-between;font-size:12px}
+@media(max-width:768px){.hero-inner{grid-template-columns:1fr}.live-card{display:none}.features-grid{grid-template-columns:1fr}.steps-row{grid-template-columns:1fr 1fr}.standings-grid{grid-template-columns:1fr}.footer-inner{grid-template-columns:1fr}.header-actions .btn-outline{display:none}}
+</style>
+</head>
+<body>
+<div class="top-strip">
+  <span>🇮🇳 Election Commission of India — Digital Voting Portal</span>
+  <div>
+    <span id="topClock">--:--:--</span>
+    <a href="register.html">Register</a>
+    <a href="vote.html">Vote</a>
+    <a href="results-login.html">Results</a>
+    <a href="admin-login.html">Admin</a>
+  </div>
+</div>
+<header>
+  <div class="header-inner">
+    <div class="logo-area">
+      <svg class="emblem" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="48" fill="#002B5B" stroke="#C8962A" stroke-width="2"/>
+        <circle cx="50" cy="50" r="20" fill="none" stroke="#C8962A" stroke-width="2"/>
+        <circle cx="50" cy="50" r="4" fill="#C8962A"/>
+        <line x1="50" y1="30" x2="50" y2="10" stroke="#C8962A" stroke-width="2"/>
+        <line x1="50" y1="70" x2="50" y2="90" stroke="#C8962A" stroke-width="2"/>
+        <line x1="30" y1="50" x2="10" y2="50" stroke="#C8962A" stroke-width="2"/>
+        <line x1="70" y1="50" x2="90" y2="50" stroke="#C8962A" stroke-width="2"/>
+        <text x="50" y="55" text-anchor="middle" fill="#C8962A" font-size="10" font-weight="bold">ECI</text>
+      </svg>
+      <div class="org-name">
+        <h1>Election Commission of India</h1>
+        <div class="hindi">भारत निर्वाचन आयोग</div>
+        <p>Digital Biometric Voting System — Mock Election 2024</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="register.html" class="btn btn-outline">📋 Register Voter</a>
+      <a href="vote.html" class="btn btn-primary">🗳️ Cast Vote</a>
+    </div>
+  </div>
+</header>
+<div class="flag-bar"></div>
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-item active">🏠 Home</a>
+    <a href="register.html" class="nav-item">📋 Register</a>
+    <a href="vote.html" class="nav-item">🗳️ Cast Vote</a>
+    <a href="results-login.html" class="nav-item">📊 Live Results</a>
+    <a href="admin.html" class="nav-item">⚙️ Admin Panel</a>
+  </div>
+</nav>
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge"><div class="live-pulse"></div>Live Election in Progress</div>
+      <h2>Your Vote,<br><span>Your Voice,</span><br>Your Nation</h2>
+      <p>India's first biometric face-recognition voting system. Secure, transparent, and tamper-proof. Register once, vote with your face.</p>
+      <div class="hero-btns">
+        <a href="vote.html" class="btn-hero-primary">🗳️ Cast Your Vote Now</a>
+        <a href="results-login.html" class="btn-hero-secondary">📊 Live Results</a>
+      </div>
+    </div>
+    <div class="live-card">
+      <div class="live-card-title"><div class="live-pulse"></div>Live Vote Count</div>
+      <div class="stat-grid">
+        <div class="stat-item"><div class="stat-num" id="heroTotalVotes">0</div><div class="stat-label">Votes Cast</div></div>
+        <div class="stat-item"><div class="stat-num" id="heroTurnout">0%</div><div class="stat-label">Turnout</div></div>
+      </div>
+      <div id="heroPartyList"><div style="color:rgba(255,255,255,0.4);font-size:12px;text-align:center;padding:12px">Loading...</div></div>
+    </div>
+  </div>
+</section>
+<section class="features">
+  <div class="features-inner">
+    <div class="section-header">
+      <div class="section-tag">Why Digital Voting</div>
+      <div class="section-title">Secure. Transparent. Tamper-Proof.</div>
+      <div class="section-subtitle">Built with cutting-edge AI and biometric technology to ensure fair elections</div>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card"><div class="feature-icon" style="background:rgba(255,107,0,0.1)">🤖</div><div class="feature-title">AI Face Recognition</div><div class="feature-desc">Uses deep learning with 128-point facial mapping. Each face generates a unique mathematical descriptor that is impossible to fake.</div></div>
+      <div class="feature-card"><div class="feature-icon" style="background:rgba(4,106,56,0.1)">🔒</div><div class="feature-title">One Person, One Vote</div><div class="feature-desc">Once you vote, your biometric record is permanently locked. No duplicate voting possible — even if someone looks similar to you.</div></div>
+      <div class="feature-card"><div class="feature-icon" style="background:rgba(0,43,91,0.1)">📊</div><div class="feature-title">Real-Time Results</div><div class="feature-desc">Live vote counts update instantly. View party-wise standings, percentage share, and voter turnout in real time.</div></div>
+      <div class="feature-card"><div class="feature-icon" style="background:rgba(200,150,42,0.1)">🗃️</div><div class="feature-title">Permanent Records</div><div class="feature-desc">All votes stored in MongoDB database with timestamps. Data persists permanently and can be audited anytime.</div></div>
+      <div class="feature-card"><div class="feature-icon" style="background:rgba(255,107,0,0.1)">📱</div><div class="feature-title">Works on Any Device</div><div class="feature-desc">Fully responsive design works on laptops, tablets, and phones. Any device with a webcam can be used as a voting terminal.</div></div>
+      <div class="feature-card"><div class="feature-icon" style="background:rgba(4,106,56,0.1)">✅</div><div class="feature-title">Vote Receipt</div><div class="feature-desc">Every voter receives a digital receipt showing their vote was recorded with candidate name, party, and timestamp.</div></div>
+    </div>
+  </div>
+</section>
+<section class="how-it-works">
+  <div class="how-inner">
+    <div class="section-header" style="text-align:center">
+      <div class="section-tag" style="background:rgba(255,107,0,0.2);color:#FFB347">How It Works</div>
+      <div class="section-title" style="color:#fff;font-family:'Noto Serif',serif;font-size:30px;font-weight:800;margin-top:8px">4 Simple Steps to Vote</div>
+    </div>
+    <div class="steps-row">
+      <div class="step-item"><div class="step-num">1</div><div class="step-title">Register Face</div><div class="step-desc">Admin registers your face before election day. Takes 10 seconds.</div><a href="register.html" class="step-link">Go to Register →</a></div>
+      <div class="step-item"><div class="step-num">2</div><div class="step-title">Verify Identity</div><div class="step-desc">Look at the camera. AI matches your face in under 2 seconds.</div><a href="vote.html" class="step-link">Go to Vote →</a></div>
+      <div class="step-item"><div class="step-num">3</div><div class="step-title">Select Candidate</div><div class="step-desc">Choose from registered candidates. Review before confirming.</div><a href="vote.html" class="step-link">Go to Vote →</a></div>
+      <div class="step-item"><div class="step-num">4</div><div class="step-title">View Results</div><div class="step-desc">See live results update instantly after your vote is submitted.</div><a href="results-login.html" class="step-link">Go to Results →</a></div>
+    </div>
+  </div>
+</section>
+<section class="standings">
+  <div class="standings-inner">
+    <div class="section-header" style="text-align:left;margin-bottom:0">
+      <div class="section-tag">Live Standings</div>
+      <div class="section-title">Current Vote Count</div>
+    </div>
+    <div class="standings-grid">
+      <div>
+        <div id="standingsList" style="margin-top:24px"><div style="color:var(--muted);font-size:14px;padding:20px 0">Loading standings...</div></div>
+        <a href="results-login.html" style="display:inline-flex;align-items:center;gap:6px;color:var(--saffron);font-size:14px;font-weight:600;text-decoration:none;margin-top:8px">View Full Results →</a>
+      </div>
+      <div class="side-stats">
+        <div class="side-stat-card"><div class="side-stat-num" id="sideTotalVoters">0</div><div class="side-stat-label">Registered Voters</div><div class="side-stat-sub">Ready to vote</div></div>
+        <div class="side-stat-card"><div class="side-stat-num" id="sideTotalVoted">0</div><div class="side-stat-label">Votes Cast</div><div class="side-stat-sub" id="sideTurnoutText">0% turnout</div></div>
+        <div class="side-stat-card"><div class="side-stat-num">5</div><div class="side-stat-label">Candidates</div><div class="side-stat-sub">All parties</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand"><h3>Election Commission of India</h3><p>Digital Biometric Voting System — Mock Election 2024. Built for practice and demonstration of face-recognition based voting technology.</p></div>
+    <div class="footer-links"><h4>Voting</h4><a href="vote.html">Register</a>
+    <a href="TEMP" class="nav-item">🗳️ Cast Vote Voter</a><a href="results-login.html">Live Results</a></div>
+    <div class="footer-links"><h4>System</h4><a href="admin.html">Admin Panel</a><a href="results-login.html">Analytics</a></div>
+  </div>
+  <div class="footer-bottom"><span>© 2024 Election Commission of India — Digital Voting System</span><span>Made with ❤️ for India</span></div>
+</footer>
+<script>
+var COLORS={'BJP':'#FF6B00','Congress':'#138808','BSP':'#1A1A2A','SP':'#DC2626','AAP':'#1D4ED8'};
+function tick(){document.getElementById('topClock').textContent=new Date().toLocaleTimeString('en-IN');}
+setInterval(tick,1000);tick();
+function loadHomeStats(){
+  fetch('/api/public/stats').then(function(r){return r.json();}).then(function(data){var candidates=data.candidates;var totalVotes=data.totalVotes;
+    
+    document.getElementById('heroTotalVotes').textContent=totalVotes;
+    document.getElementById('heroTurnout').textContent='—';
+    document.getElementById('sideTotalVoters').textContent='—';
+    document.getElementById('sideTotalVoted').textContent=totalVotes;
+    document.getElementById('sideTurnoutText').textContent='votes cast';
+    var pl=document.getElementById('heroPartyList');
+    if(candidates.length===0){pl.innerHTML='<div style="color:rgba(255,255,255,0.4);font-size:12px;text-align:center;padding:12px">No votes yet</div>';return;}
+    var COLORS={'BJP':'#FF6B00','Congress':'#138808','BSP':'#1A1A2A','SP':'#DC2626','AAP':'#1D4ED8'};
+    pl.innerHTML=candidates.slice(0,5).map(function(c){
+      var pct=totalVotes>0?Math.round((c.votes/totalVotes)*100):0;
+      var col=COLORS[c.party]||'#6B7280';
+      return '<div class="party-row"><div class="party-dot" style="background:'+col+'"></div><div class="party-name-mini">'+c.party+'</div><div class="party-bar-mini"><div class="party-bar-fill-mini" style="width:'+pct+'%;background:'+col+'"></div></div><div class="party-votes-mini">'+c.votes+'</div></div>';
+    }).join('');
+    var sl=document.getElementById('standingsList');
+    var medals=['🥇','🥈','🥉'];
+    sl.innerHTML=candidates.map(function(c,i){
+      var pct=totalVotes>0?Math.round((c.votes/totalVotes)*100):0;
+      var col=COLORS[c.party]||'#6B7280';
+      return '<div class="candidate-standing"><div class="rank-badge" style="background:rgba(0,43,91,0.08);color:var(--navy)">'+(medals[i]||'#'+(i+1))+'</div><div class="cand-details"><div class="cand-standing-name">'+c.name+'</div><div class="cand-standing-party">'+c.party+'</div><div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%;background:'+col+'"></div></div></div><div class="cand-vote-info"><div class="cand-vote-num">'+c.votes+'</div><div class="cand-vote-pct">'+pct+'%</div></div></div>';
+    }).join('');
+  }).catch(function(e){console.error('Stats error:',e);});
+}
+loadHomeStats();
+setInterval(loadHomeStats,5000);
+</script>
+</body>
+</html>
